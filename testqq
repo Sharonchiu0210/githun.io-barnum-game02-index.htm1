@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>巴納姆效應小遊戲</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            text-align: center;
+            animation: fadeInScale 0.5s ease-in-out;
+        }
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        h1 {
+            color: #4a4a4a;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .intro-text {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        .question-box {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .question {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        .options {
+            display: flex;
+            gap: 15px;
+        }
+        .option {
+            background-color: #eee;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px 25px;
+            cursor: pointer;
+            flex-grow: 1;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+        .option:hover {
+            background-color: #e0e0e0;
+        }
+        .option.active {
+            background-color: #4CAF50;
+            color: #fff;
+            border-color: #4CAF50;
+        }
+        #result-container {
+            display: none;
+            text-align: left;
+        }
+        #result-container h2 {
+            color: #4a4a4a;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        #result-container p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="intro-box">
+            <h1>具納姆效應</h1>
+            <p class="intro-text">
+                你是否曾經覺得星座分析、心理測驗的結果，準到讓你驚訝？<br>
+                這是一種普遍的心理現象，稱為「巴納姆效應」。人們往往會相信那些聽起來像是專為自己設計，但其實非常模糊、通用且正面的描述。
+            </p>
+            <button id="start-button" class="option active">開始測驗</button>
+        </div>
+
+        <div id="quiz-box" style="display: none;">
+            <div class="question-box">
+                <p class="question" id="question-text"></p>
+                <div class="options">
+                    <div class="option" onclick="selectAnswer('yes')">是</div>
+                    <div class="option" onclick="selectAnswer('no')">否</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="result-container">
+            <h2>【結果詳解】</h2>
+            <p>你是否發現，無論你選擇「是」或「否」，這些題目好像都說中你了？</p>
+            <p>這是因為這些題目都運用了「巴納姆效應」的核心原理：</p>
+            <ul>
+                <li>**籠統且矛盾的描述**：這些描述都同時包含了兩種相反的特質（例如：自信與懷疑、獨立與尋求意見），讓你在任何一種狀態下都感覺被說中。</li>
+                <li>**正向的自我認同**：人們天生傾向於相信那些能為自己帶來正面感受的描述，例如「堅強」、「樂觀」、「獨立思考」。</li>
+                <li>**模糊與普遍性**：這些描述其實非常普遍，適用於大多數人。當你看到它們時，你的大腦會自動尋找與自己相關的證據，忽略不相符的部分。</li>
+            </ul>
+            <p>下次當你再看到類似的心理測驗時，不妨多一些**批判性思維**，思考這些描述的**個別化程度**，而非單純相信它說中了你！</p>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            "我有時會覺得自己非常自信，但同時也對某些決定感到懷疑。",
+            "我喜歡獨處的時光，但同時也享受與朋友熱鬧相聚。",
+            "我偶爾會想太多，擔心過去說錯了什麼話。",
+            "我是一個獨立思考的人，但當需要時，我還是會尋求他人的意見。",
+            "我樂於接受新的挑戰，但也會對未知的未來感到不安。",
+            "我表面上看起來堅強，但其實內心對批評很敏感。",
+            "我常常把事情安排得井井有條，但偶爾也會有懶散的時候。",
+            "我認為自己有幽默感，不過有時別人似乎不太能理解。",
+            "我樂觀地面對生活，但心底也會對未來感到一點擔憂。",
+            "我傾向於只和少數幾個朋友維持深厚的友誼。"
+        ];
+
+        let currentQuestionIndex = 0;
+
+        document.getElementById('start-button').addEventListener('click', () => {
+            document.getElementById('intro-box').style.display = 'none';
+            document.getElementById('quiz-box').style.display = 'block';
+            displayQuestion();
+        });
+
+        function displayQuestion() {
+            if (currentQuestionIndex < questions.length) {
+                document.getElementById('question-text').innerText = questions[currentQuestionIndex];
+            } else {
+                showResults();
+            }
+        }
+
+        function selectAnswer(answer) {
+            // 這個遊戲的設計是無論選什麼都會繼續，所以這裡不需要儲存答案
+            currentQuestionIndex++;
+            displayQuestion();
+        }
+
+        function showResults() {
+            document.getElementById('quiz-box').style.display = 'none';
+            document.getElementById('result-container').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
